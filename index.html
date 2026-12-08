@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>Cohen–Sutherland — Recorte de linhas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Página inicial"><span class="brand-mark">CG</span><span>Laboratório de Computação Gráfica</span></a>
+      <span class="topbar-note"><span class="status-dot"></span> Visualização interativa</span>
+    </header>
+
+    <nav class="activity-tabs" aria-label="Algoritmos">
+      <button class="activity-tab active" data-view="cohenView" type="button">01 <span>Cohen–Sutherland</span></button>
+      <button class="activity-tab" data-view="zbufferView" type="button">02 <span>Z-Buffer</span></button>
+    </nav>
+
+    <section class="intro" id="cohenIntro" aria-labelledby="page-title">
+      <div class="eyebrow"><span>ALGORITMOS DE RECORTE</span><span class="eyebrow-line"></span><span>01 / 02</span></div>
+      <h1 id="page-title">Cohen–<span>Sutherland</span></h1>
+      <p>Desenhe segmentos e veja como o algoritmo classifica e recorta cada linha em relação à janela de visualização.</p>
+    </section>
+
+    <section class="workspace" id="cohenView" aria-label="Demonstração do algoritmo">
+      <div class="canvas-card">
+        <div class="canvas-head">
+          <div><span class="section-kicker">ÁREA DE DESENHO</span><span class="canvas-hint">Clique e arraste para criar um segmento</span></div>
+          <button class="icon-button" id="clearButton" type="button" title="Limpar segmentos"><span aria-hidden="true">↺</span> Limpar</button>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="drawingCanvas" aria-label="Área interativa para desenhar segmentos"></canvas>
+          <div class="canvas-caption"><span class="caption-square"></span> JANELA DE RECORTE</div>
+          <div class="axis-label axis-x">X</div><div class="axis-label axis-y">Y</div>
+        </div>
+        <div class="canvas-foot"><span><kbd>↖</kbd> Arraste em qualquer direção</span><span id="lineCount">0 segmentos</span></div>
+      </div>
+
+      <aside class="side-panel">
+        <section class="panel-section">
+          <div class="panel-title-row"><span class="section-kicker">CÓDIGOS DE REGIÃO</span><label class="toggle"><input id="showCodes" type="checkbox" checked><span class="toggle-track"></span><span class="toggle-label">Exibir</span></label></div>
+          <p class="panel-description">Cada posição recebe um código de 4 bits conforme sua região em relação à janela.</p>
+          <div class="region-grid" aria-label="Painel das nove regiões">
+            <div class="region-cell" data-region="tl"><span class="region-name">Superior<br>esquerda</span><code>1001</code></div>
+            <div class="region-cell" data-region="t"><span class="region-name">Superior</span><code>1000</code></div>
+            <div class="region-cell" data-region="tr"><span class="region-name">Superior<br>direita</span><code>1010</code></div>
+            <div class="region-cell" data-region="l"><span class="region-name">Esquerda</span><code>0001</code></div>
+            <div class="region-cell region-center"><span class="center-window"><i></i><i></i><i></i><i></i></span><span class="region-name">Janela</span><code>0000</code></div>
+            <div class="region-cell" data-region="r"><span class="region-name">Direita</span><code>0010</code></div>
+            <div class="region-cell" data-region="bl"><span class="region-name">Inferior<br>esquerda</span><code>0101</code></div>
+            <div class="region-cell" data-region="b"><span class="region-name">Inferior</span><code>0100</code></div>
+            <div class="region-cell" data-region="br"><span class="region-name">Inferior<br>direita</span><code>0110</code></div>
+          </div>
+          <div class="bit-legend"><span><b>1</b> fora da região</span><span><b>0</b> dentro da região</span></div>
+        </section>
+
+        <section class="panel-section results-section">
+          <div class="section-kicker">CLASSIFICAÇÃO</div>
+          <div class="legend-list">
+            <div class="legend-item"><span class="legend-swatch green"></span><span><strong>Aceita</strong><small>Totalmente dentro da janela</small></span><span class="legend-count" id="acceptedCount">0</span></div>
+            <div class="legend-item"><span class="legend-swatch yellow"></span><span><strong>Recortada</strong><small>Parcialmente dentro e fora</small></span><span class="legend-count" id="clippedCount">0</span></div>
+            <div class="legend-item"><span class="legend-swatch red"></span><span><strong>Rejeitada</strong><small>Totalmente fora da janela</small></span><span class="legend-count" id="rejectedCount">0</span></div>
+          </div>
+        </section>
+        <section class="tip-box"><span class="tip-icon">i</span><p><strong>Observe as interseções</strong><br>Os pontos indicam onde um segmento cruza os limites da janela.</p></section>
+      </aside>
+    </section>
+    <section class="z-view" id="zbufferView" hidden aria-labelledby="z-title">
+      <div class="intro z-intro">
+        <div class="eyebrow"><span>ALGORITMOS DE VISIBILIDADE</span><span class="eyebrow-line"></span><span>02 / 02</span></div>
+        <h1 id="z-title">Z-<span>Buffer</span></h1>
+        <p>Preencha os pixels com profundidades diferentes e acompanhe qual fragmento fica visível em cada posição.</p>
+      </div>
+      <section class="z-workspace" aria-label="Demonstração do algoritmo Z-Buffer">
+        <div class="canvas-card z-canvas-card">
+          <div class="canvas-head z-head">
+            <div><span class="section-kicker">GRADE DE PIXELS</span><span class="canvas-hint">Clique ou arraste para pintar a grade</span></div>
+            <button class="icon-button" id="zClearButton" type="button" title="Limpar a tela"><span aria-hidden="true">↺</span> Limpar</button>
+          </div>
+          <div class="pixel-grid-wrap"><div id="pixelGrid" class="pixel-grid" role="grid" aria-label="Grade de pixels Z-Buffer"></div></div>
+          <div class="canvas-foot"><span><kbd>●</kbd> Pinte pixels usando a cor e profundidade selecionadas</span><span id="pixelCount">0 pixels preenchidos</span></div>
+        </div>
+        <aside class="side-panel z-side-panel">
+          <section class="panel-section">
+            <div class="section-kicker">FERRAMENTA DE PINTURA</div>
+            <label class="control-label" for="zColor">Paleta de cores</label>
+            <div class="color-palette" id="zColorPalette" role="group" aria-label="Paleta de cores">
+              <button class="color-choice selected" type="button" data-color="#e46d58" aria-label="Cor coral" style="--swatch:#e46d58"></button>
+              <button class="color-choice" type="button" data-color="#e8b84b" aria-label="Cor amarela" style="--swatch:#e8b84b"></button>
+              <button class="color-choice" type="button" data-color="#55a77d" aria-label="Cor verde" style="--swatch:#55a77d"></button>
+              <button class="color-choice" type="button" data-color="#5796c9" aria-label="Cor azul" style="--swatch:#5796c9"></button>
+              <button class="color-choice" type="button" data-color="#8873bf" aria-label="Cor violeta" style="--swatch:#8873bf"></button>
+              <button class="color-choice" type="button" data-color="#283c50" aria-label="Cor grafite" style="--swatch:#283c50"></button>
+            </div>
+            <label class="control-label" for="zValue">Valor de Z <output id="zValueOutput" for="zValue">5</output></label>
+            <input class="z-slider" id="zValue" type="range" min="1" max="9" value="5">
+            <div class="range-ends"><span>1 · próximo</span><span>9 · distante</span></div>
+          </section>
+          <section class="panel-section results-section">
+            <div class="panel-title-row"><span class="section-kicker">TESTE DE PROFUNDIDADE</span><label class="toggle"><input id="zTestToggle" type="checkbox" checked><span class="toggle-track"></span><span class="toggle-label">Ativo</span></label></div>
+            <p class="panel-description">Quando ativo, apenas o fragmento mais próximo (menor Z) permanece visível no pixel.</p>
+          </section>
+          <section class="z-status" aria-live="polite"><span class="z-status-icon">Z</span><p id="zStatusText">O teste está ativo. Valores menores de Z ficam à frente.</p></section>
+          <div class="z-depth-key"><span>Buffer de profundidade</span><span><i></i> valor Z gravado por pixel</span></div>
+        </aside>
+      </section>
+    </section>
+    <footer class="page-footer"><span>COMPUTAÇÃO GRÁFICA <span class="footer-divider">/</span> <span id="footerLabel">RECORTE DE PRIMITIVAS</span></span><span id="footerHint">Arraste no canvas para começar <span class="footer-arrow">↗</span></span></footer>
+  </main>
+  <script src="cohenSutherland.js"></script>
+  <script src="zbuffer.js"></script>
+</body>
+</html>
